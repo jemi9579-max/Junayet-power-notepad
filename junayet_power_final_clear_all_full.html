@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<title>Junayet Power — Notepad Click-to-Copy</title>
+<style>
+body{font-family:Arial;background:#f4f7fa;padding:20px;}
+.container{max-width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+textarea{width:100%;height:160px;border:1px solid #ccc;border-radius:8px;padding:10px;}
+button{padding:8px 14px;border:none;border-radius:6px;background:#008cff;color:white;cursor:pointer;margin-right:6px;}
+.list .item{display:flex;justify-content:space-between;align-items:center;padding:10px;margin-bottom:8px;border-radius:8px;background:#eef3f7;}
+.item.active{background:#0d1b2a;color:white;}
+.copy-btn{background:#00bcd4;color:white;border:none;padding:7px 12px;border-radius:6px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Junayet Power — Notepad Click-to-Copy</h2>
+<textarea id="box"></textarea>
+<br><br>
+<button onclick="importLines()">Import lines</button>
+<button onclick="downloadTxt()">Download .txt</button>
+<button onclick="clearAll()">Clear all</button>
+<div class="list" id="list"></div>
+</div>
+
+<script>
+let items = [];
+
+function render(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  items.forEach(obj=>{
+    const div=document.createElement("div");
+    div.className="item"+(obj.dark?" active":"");
+    div.innerHTML = `<span>${obj.text}</span>
+      <button class='copy-btn' onclick="copyItem('${obj.text}')">Copy</button>`;
+    list.appendChild(div);
+  });
+}
+
+function importLines(){
+  const lines=document.getElementById("box").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  items = lines.map(t=>({text:t,dark:false}));
+  localStorage.setItem("jp_items",JSON.stringify(items));
+  render();
+}
+
+function copyItem(t){
+  navigator.clipboard.writeText(t);
+  items = items.map(o => o.text===t ? {...o, dark:true} : o);
+  localStorage.setItem("jp_items",JSON.stringify(items));
+  render();
+}
+
+function clearAll(){ items=[]; localStorage.removeItem('jp_items'); document.getElementById('box').value=''; render(); }
+
+function downloadTxt(){
+  const blob=new Blob([items.map(a=>a.text).join("\n")],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="junayet_power_list.txt";
+  a.click();
+}
+
+window.onload = ()=>{
+  const saved = localStorage.getItem("jp_items");
+  if(saved){ items = JSON.parse(saved); render(); }
+}
+</script>
+
+</body>
+</html>
